@@ -55,17 +55,26 @@ class GeminiMiddleware:
 
         response = self.get_response(request)
         response = rewrite_login_redirect(request, response)
-        if (conf.get("GEMINI_CONVERT_HTML") and _media_type(response) == "text/html"
-                and 200 <= response.status_code <= 299 and STATUS_HEADER not in response
-                and not response.streaming):
+        if (
+            conf.get("GEMINI_CONVERT_HTML")
+            and _media_type(response) == "text/html"
+            and 200 <= response.status_code <= 299
+            and STATUS_HEADER not in response
+            and not response.streaming
+        ):
             response = self.convert(request, response)
         return response
 
     def convert(self, request: HttpRequest, response: HttpResponse) -> HttpResponse:
-        document = response.content.decode(response.charset or "utf-8", errors="replace")
-        text = html_to_gemtext(document, base_url=request.path,
-                               host=request.get_host().partition(":")[0])
-        converted = HttpResponse(text, content_type=GEMTEXT, status=response.status_code)
+        document = response.content.decode(
+            response.charset or "utf-8", errors="replace"
+        )
+        text = html_to_gemtext(
+            document, base_url=request.path, host=request.get_host().partition(":")[0]
+        )
+        converted = HttpResponse(
+            text, content_type=GEMTEXT, status=response.status_code
+        )
         return converted
 
 

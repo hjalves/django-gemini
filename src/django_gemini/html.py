@@ -19,7 +19,17 @@ from .request import INPUT_PARAM
 from .status import http_status_for
 
 #: Link schemes kept as links in HTML; others (javascript:, data:) become text.
-SAFE_SCHEMES = {"", "gemini", "http", "https", "gopher", "mailto", "finger", "spartan", "titan"}
+SAFE_SCHEMES = {
+    "",
+    "gemini",
+    "http",
+    "https",
+    "gopher",
+    "mailto",
+    "finger",
+    "spartan",
+    "titan",
+}
 
 
 def _link(line: str) -> str:
@@ -89,16 +99,21 @@ def gemtext_to_html(text: str) -> tuple[str, str]:
     return title, "\n".join(out)
 
 
-def html_page(request: HttpRequest, template: str, context: dict, status: int = 200) -> HttpResponse:
+def html_page(
+    request: HttpRequest, template: str, context: dict, status: int = 200
+) -> HttpResponse:
     page = render_to_string(f"django_gemini/{template}", context, request)
     return HttpResponse(page, status=status, content_type="text/html; charset=utf-8")
 
 
 def gemtext_page(request: HttpRequest, text: str, status: int = 200) -> HttpResponse:
     title, fragment = gemtext_to_html(text)
-    return html_page(request, "page.html",
-                     {"title": title or request.get_host(), "content": mark_safe(fragment)},
-                     status)
+    return html_page(
+        request,
+        "page.html",
+        {"title": title or request.get_host(), "content": mark_safe(fragment)},
+        status,
+    )
 
 
 def gemini_url(request: HttpRequest) -> str:
@@ -114,18 +129,31 @@ def gemini_url(request: HttpRequest) -> str:
 def from_gemini_status(request: HttpRequest, status: int, meta: str) -> HttpResponse:
     """The HTTP version of a non-2x ``GeminiResponse``."""
     if status in (10, 11):
-        return html_page(request, "input.html", {
-            "title": meta, "prompt": meta, "sensitive": status == 11,
-            "action": request.path, "param": INPUT_PARAM,
-        })
+        return html_page(
+            request,
+            "input.html",
+            {
+                "title": meta,
+                "prompt": meta,
+                "sensitive": status == 11,
+                "action": request.path,
+                "param": INPUT_PARAM,
+            },
+        )
     if 30 <= status <= 39:
         return HttpResponseRedirect(meta, status=301 if status == 31 else 302)
     if 60 <= status <= 69:
         message = meta or "Client certificate required"
-        return html_page(request, "certificate.html",
-                         {"title": message, "message": message, "gemini_url": gemini_url(request)},
-                         status=403)
+        return html_page(
+            request,
+            "certificate.html",
+            {"title": message, "message": message, "gemini_url": gemini_url(request)},
+            status=403,
+        )
     message = meta or "Error"
-    return html_page(request, "error.html", {"title": message, "message": message,
-                                             "gemini_status": status},
-                     status=http_status_for(status))
+    return html_page(
+        request,
+        "error.html",
+        {"title": message, "message": message, "gemini_status": status},
+        status=http_status_for(status),
+    )

@@ -28,11 +28,17 @@ def get_certificate(fingerprint: str | None):
 
     if not fingerprint:
         return None
-    certificate = (ClientCertificate.objects.select_related("user")
-                   .filter(fingerprint=fingerprint).first())
+    certificate = (
+        ClientCertificate.objects.select_related("user")
+        .filter(fingerprint=fingerprint)
+        .first()
+    )
     if certificate is not None:
         now = timezone.now()
-        if certificate.last_used is None or now - certificate.last_used > TOUCH_INTERVAL:
+        if (
+            certificate.last_used is None
+            or now - certificate.last_used > TOUCH_INTERVAL
+        ):
             ClientCertificate.objects.filter(pk=certificate.pk).update(last_used=now)
             certificate.last_used = now
     return certificate
@@ -121,7 +127,10 @@ def rewrite_login_redirect(request: HttpRequest, response):
     from django.conf import settings
     from django.shortcuts import resolve_url
 
-    if response.status_code not in (301, 302, 303, 307, 308) or "Location" not in response:
+    if (
+        response.status_code not in (301, 302, 303, 307, 308)
+        or "Location" not in response
+    ):
         return response
     try:
         login_path = urllib.parse.urlsplit(resolve_url(settings.LOGIN_URL)).path

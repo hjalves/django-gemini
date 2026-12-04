@@ -30,7 +30,12 @@ from .decorators import gemini_only
 from .gemtext import link, one_line, text_line
 from .models import ClientCertificate
 from .request import get_fingerprint, get_input
-from .responses import GeminiResponse, certificate_response, gemtext_response, input_response
+from .responses import (
+    GeminiResponse,
+    certificate_response,
+    gemtext_response,
+    input_response,
+)
 
 
 def _fingerprint_or_60(request):
@@ -48,7 +53,9 @@ def _after_login(request, fingerprint):
 
 
 def _logout_token(fingerprint):
-    return salted_hmac("django_gemini.logout", fingerprint, algorithm="sha256").hexdigest()[:32]
+    return salted_hmac(
+        "django_gemini.logout", fingerprint, algorithm="sha256"
+    ).hexdigest()[:32]
 
 
 @gemini_only
@@ -59,14 +66,19 @@ def account(request):
     certificate = get_certificate(fingerprint)
     lines = ["# Account", "", f"Certificate: {fingerprint}"]
     if certificate is not None and certificate.user.is_active:
-        lines += [f"Logged in as {one_line(certificate.user.get_username())}.", "",
-                  link(reverse("gemini:logout"), "Log out")]
+        lines += [
+            f"Logged in as {one_line(certificate.user.get_username())}.",
+            "",
+            link(reverse("gemini:logout"), "Log out"),
+        ]
     else:
         lines += ["Not logged in.", ""]
         if conf.get("GEMINI_PASSWORD_LOGIN"):
             lines.append(link(reverse("gemini:login"), "Log in"))
         else:
-            lines.append(text_line("Ask an administrator to link this certificate to your user."))
+            lines.append(
+                text_line("Ask an administrator to link this certificate to your user.")
+            )
     return gemtext_response(lines)
 
 
@@ -101,21 +113,29 @@ def login(request, username=None):
         except ValueError:  # expired meanwhile
             cache.set(failures_key, 1, window)
         return redirect("gemini:login_failed")
-    if certificate is not None:     # linked to a user who is no longer active
+    if certificate is not None:  # linked to a user who is no longer active
         certificate.delete()
     try:
-        ClientCertificate.objects.create(user=user, fingerprint=fingerprint,
-                                         label="Linked by logging in over Gemini")
+        ClientCertificate.objects.create(
+            user=user, fingerprint=fingerprint, label="Linked by logging in over Gemini"
+        )
     except IntegrityError:
-        pass                        # linked meanwhile
+        pass  # linked meanwhile
     cache.delete(failures_key)
     return _after_login(request, fingerprint)
 
 
 @gemini_only
 def login_failed(request):
-    return gemtext_response(["# Login failed", "", "Wrong username or password.", "",
-                             link(reverse("gemini:login"), "Try again")])
+    return gemtext_response(
+        [
+            "# Login failed",
+            "",
+            "Wrong username or password.",
+            "",
+            link(reverse("gemini:login"), "Try again"),
+        ]
+    )
 
 
 @gemini_only
@@ -126,18 +146,30 @@ def logout(request, token=None):
     if token is None:
         if not ClientCertificate.objects.filter(fingerprint=fingerprint).exists():
             return redirect("gemini:account")
-        return gemtext_response([
-            "# Log out?", "",
-            "This certificate will be unlinked from your user; logging in again "
-            "will need your password.", "",
-            link(reverse("gemini:logout_confirm", args=[_logout_token(fingerprint)]),
-                 "Yes, log out"),
-            link(reverse("gemini:account"), "No, go back"),
-        ])
+        return gemtext_response(
+            [
+                "# Log out?",
+                "",
+                "This certificate will be unlinked from your user; logging in again "
+                "will need your password.",
+                "",
+                link(
+                    reverse("gemini:logout_confirm", args=[_logout_token(fingerprint)]),
+                    "Yes, log out",
+                ),
+                link(reverse("gemini:account"), "No, go back"),
+            ]
+        )
     # The token keeps a link someone else made from logging you out.
     if not constant_time_compare(token, _logout_token(fingerprint)):
         return GeminiResponse(59, "Bad logout link")
     ClientCertificate.objects.filter(fingerprint=fingerprint).delete()
-    return gemtext_response(["# Logged out", "",
-                             "This certificate is no longer linked to a user.", "",
-                             link(reverse("gemini:account"), "Account")])
+    return gemtext_response(
+        [
+            "# Logged out",
+            "",
+            "This certificate is no longer linked to a user.",
+            "",
+            link(reverse("gemini:account"), "Account"),
+        ]
+    )

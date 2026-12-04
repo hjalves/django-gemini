@@ -3,9 +3,14 @@ from django_gemini.convert import html_to_gemtext
 
 def test_document():
     from pathlib import Path
+
     html = (Path(__file__).parent / "templates/tests/home.html").read_text()
-    text = html_to_gemtext(html.replace("{{ name }}", "you"), base_url="/", host="example.org")
-    assert text == """\
+    text = html_to_gemtext(
+        html.replace("{{ name }}", "you"), base_url="/", host="example.org"
+    )
+    assert (
+        text
+        == """\
 => / Home
 => /about/ About
 
@@ -34,6 +39,7 @@ bad top
 
 => /pic.png A picture (image)
 """
+    )
 
 
 def test_title_used_without_h1():

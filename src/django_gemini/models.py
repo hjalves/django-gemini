@@ -12,14 +12,22 @@ class ClientCertificate(models.Model):
     have ``request.user`` set to this user.
     """
 
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
-                             related_name="gemini_certificates")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="gemini_certificates",
+    )
     fingerprint = models.CharField(
-        max_length=64, unique=True,
+        max_length=64,
+        unique=True,
         help_text="SHA-256 of the certificate (DER), as hex. Colons, a SHA256: prefix "
-                  "and uppercase are accepted.")
-    label = models.CharField(max_length=100, blank=True,
-                             help_text="Which client or device it's on, for your reference.")
+        "and uppercase are accepted.",
+    )
+    label = models.CharField(
+        max_length=100,
+        blank=True,
+        help_text="Which client or device it's on, for your reference.",
+    )
     created = models.DateTimeField(auto_now_add=True)
     last_used = models.DateTimeField(null=True, blank=True)
 

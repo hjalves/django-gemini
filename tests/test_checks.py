@@ -15,9 +15,14 @@ def test_clean():
 
 def test_missing_and_misplaced():
     assert ids(MIDDLEWARE=[]) == ["django_gemini.W001"]
-    assert ids(MIDDLEWARE=["x", "django_gemini.middleware.GeminiMiddleware"]) == ["django_gemini.W002"]
-    assert "django_gemini.E001" in ids(MIDDLEWARE=[
-        "django_gemini.middleware.GeminiMiddleware",
-        "django_gemini.auth.CertificateAuthenticationMiddleware",
-        "django.contrib.auth.middleware.AuthenticationMiddleware"])
+    assert ids(MIDDLEWARE=["x", "django_gemini.middleware.GeminiMiddleware"]) == [
+        "django_gemini.W002"
+    ]
+    assert "django_gemini.E001" in ids(
+        MIDDLEWARE=[
+            "django_gemini.middleware.GeminiMiddleware",
+            "django_gemini.auth.CertificateAuthenticationMiddleware",
+            "django.contrib.auth.middleware.AuthenticationMiddleware",
+        ]
+    )
     assert ids(GEMINI_URLCONF="nope.urls") == ["django_gemini.E002"]

@@ -37,7 +37,10 @@ def link(url: str, label=None) -> str:
 
 def preformatted(text, alt: str = "") -> list[str]:
     """A preformatted block (as lines) that the text can't close early."""
-    lines = [" " + line if line.startswith("```") else line for line in str(text).splitlines()]
+    lines = [
+        " " + line if line.startswith("```") else line
+        for line in str(text).splitlines()
+    ]
     return ["```" + one_line(alt), *lines, "```"]
 
 

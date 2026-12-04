@@ -31,8 +31,11 @@ def private(request):
 
 
 def guestbook(request):
-    return render_gemtext(request, "tests/guestbook.gmi",
-                          {"entries": ["first\n=> evil link", "# not a heading"]})
+    return render_gemtext(
+        request,
+        "tests/guestbook.gmi",
+        {"entries": ["first\n=> evil link", "# not a heading"]},
+    )
 
 
 def sign(request):
@@ -57,7 +60,9 @@ def gemini_only_view(request):
 
 
 def absolute(request):
-    return gemtext_response([request.build_absolute_uri("/x/"), str(request.is_secure())])
+    return gemtext_response(
+        [request.build_absolute_uri("/x/"), str(request.is_secure())]
+    )
 
 
 def crash(request):

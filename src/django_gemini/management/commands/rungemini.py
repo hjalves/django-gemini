@@ -32,7 +32,11 @@ def get_application():
         application = import_string(path)
     except (AttributeError, ImportError) as e:
         raise CommandError(f"Could not import ASGI_APPLICATION {path!r}: {e}") from e
-    return application if isinstance(application, GeminiBridge) else GeminiBridge(application)
+    return (
+        application
+        if isinstance(application, GeminiBridge)
+        else GeminiBridge(application)
+    )
 
 
 class Command(BaseCommand):
@@ -45,15 +49,25 @@ class Command(BaseCommand):
     default_port = 1965
 
     def add_arguments(self, parser):
-        parser.add_argument("addrport", nargs="?", help="Optional port number, or ipaddr:port")
         parser.add_argument(
-            "--hostname", default="localhost",
-            help="Server hostname, used for the ad-hoc TLS certificate (default: localhost)")
+            "addrport", nargs="?", help="Optional port number, or ipaddr:port"
+        )
+        parser.add_argument(
+            "--hostname",
+            default="localhost",
+            help="Server hostname, used for the ad-hoc TLS certificate (default: localhost)",
+        )
         parser.add_argument("--certfile", help="TLS certificate file (default: ad-hoc)")
         parser.add_argument("--keyfile", help="TLS private key file")
-        parser.add_argument("--noreload", action="store_false", dest="use_reloader",
-                            help="Don't restart the server when code changes")
-        parser.add_argument("--skip-checks", action="store_true", help="Skip system checks")
+        parser.add_argument(
+            "--noreload",
+            action="store_false",
+            dest="use_reloader",
+            help="Don't restart the server when code changes",
+        )
+        parser.add_argument(
+            "--skip-checks", action="store_true", help="Skip system checks"
+        )
 
     def handle(self, *args, **options):
         options["addr"], options["port"] = self.parse_addrport(options["addrport"])
@@ -69,7 +83,9 @@ class Command(BaseCommand):
             return self.default_addr, self.default_port
         addr, _, port = addrport.rpartition(":")
         if not port.isdigit():
-            raise CommandError(f"{addrport!r} is not a valid port number or address:port pair.")
+            raise CommandError(
+                f"{addrport!r} is not a valid port number or address:port pair."
+            )
         return addr.strip("[]") or self.default_addr, int(port)
 
     def inner_run(self, **options):
@@ -85,9 +101,12 @@ class Command(BaseCommand):
 
         hostname, port = options["hostname"], options["port"]
         if not validate_host(hostname, settings.ALLOWED_HOSTS):
-            self.stderr.write(self.style.WARNING(
-                f"{hostname!r} is not in ALLOWED_HOSTS, so requests for it will "
-                "get a 59 (bad request) response."))
+            self.stderr.write(
+                self.style.WARNING(
+                    f"{hostname!r} is not in ALLOWED_HOSTS, so requests for it will "
+                    "get a 59 (bad request) response."
+                )
+            )
 
         url = f"gemini://{hostname}{'' if port == 1965 else f':{port}'}/"
         quit_command = "CTRL-BREAK" if sys.platform == "win32" else "CONTROL-C"
@@ -96,13 +115,20 @@ class Command(BaseCommand):
             f"Django version {django.get_version()}, using settings {settings.SETTINGS_MODULE!r}\n"
             f"Starting Gemini development server at {url} "
             f"(listening on {options['addr']}:{port})\n"
-            f"Quit the server with {quit_command}.\n")
+            f"Quit the server with {quit_command}.\n"
+        )
 
         # Imported here: asgi_gemini installs Twisted's asyncio reactor on import.
         from asgi_gemini import run
 
-        run(application, host=options["addr"], port=port, hostname=hostname,
-            certfile=options["certfile"], keyfile=options["keyfile"],
+        run(
+            application,
+            host=options["addr"],
+            port=port,
+            hostname=hostname,
+            certfile=options["certfile"],
+            keyfile=options["keyfile"],
             # The reloader runs us in a background thread, where Python doesn't
             # allow signal handlers; the reloader handles CONTROL-C.
-            install_signal_handlers=not options["use_reloader"])
+            install_signal_handlers=not options["use_reloader"],
+        )

@@ -15,7 +15,14 @@ async def test_html_page_is_converted(gemini):
 async def test_gemtext_view(gemini):
     status, meta, body = await gemini("/guestbook/")
     assert status == 20 and meta.startswith("text/gemini")
-    assert body.splitlines() == ["# Guestbook", "", "first => evil link", "", " # not a heading", ""]
+    assert body.splitlines() == [
+        "# Guestbook",
+        "",
+        "first => evil link",
+        "",
+        " # not a heading",
+        "",
+    ]
 
 
 async def test_input(gemini):
@@ -33,8 +40,8 @@ async def test_statuses(gemini):
     assert (await gemini("/nope/"))[:2] == (51, "Not found")
     assert (await gemini("/gone/"))[:2] == (52, "Gone")
     assert (await gemini("/crash/"))[:2] == (42, "Internal server error")
-    assert (await gemini("/about"))[:2] == (31, "/about/")       # APPEND_SLASH
-    assert (await gemini("/", netloc="evil.example"))[0] == 59   # ALLOWED_HOSTS
+    assert (await gemini("/about"))[:2] == (31, "/about/")  # APPEND_SLASH
+    assert (await gemini("/", netloc="evil.example"))[0] == 59  # ALLOWED_HOSTS
 
 
 async def test_hidden_paths(gemini):
@@ -65,7 +72,7 @@ async def test_html_not_converted(gemini):
 
 def test_http_still_works(client, settings):
     settings.SECURE_SSL_REDIRECT = True
-    assert client.get("/about/").status_code == 301           # to https://
+    assert client.get("/about/").status_code == 301  # to https://
     assert client.get("/about/", secure=True).content.startswith(b"<title>About us")
 
 
@@ -77,8 +84,14 @@ def test_status_mapping():
     assert to_gemini_status(403, {}) == (61, "Not authorised")
     assert to_gemini_status(429, {"retry-after": "5"}) == (44, "5")
     assert to_gemini_status(418, {}) == (50, "Permanent failure")
-    assert to_gemini_status(200, {"x-gemini-status": "10", "x-gemini-meta": "a%20b"}) == (10, "a b")
-    assert http_status_for(60) == 403 and http_status_for(51) == 404 and http_status_for(31) == 301
+    assert to_gemini_status(
+        200, {"x-gemini-status": "10", "x-gemini-meta": "a%20b"}
+    ) == (10, "a b")
+    assert (
+        http_status_for(60) == 403
+        and http_status_for(51) == 404
+        and http_status_for(31) == 301
+    )
 
 
 def test_clean_meta():

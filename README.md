@@ -35,12 +35,12 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
-    "django_gemini.middleware.GeminiMiddleware",               # first
+    "django_gemini.middleware.GeminiMiddleware",  # first
     ...,
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django_gemini.auth.CertificateAuthenticationMiddleware",  # after auth
     ...,
-    "django_gemini.middleware.GemtextToHtmlMiddleware",        # last
+    "django_gemini.middleware.GemtextToHtmlMiddleware",  # last
 ]
 
 TEMPLATES = [
@@ -58,7 +58,10 @@ GEMINI_HIDDEN_PATHS = ["/admin/"]
 In `urls.py`, the Gemini login (optional):
 
 ```python
-path("account/", include("django_gemini.urls")),
+urlpatterns = [
+    ...,
+    path("account/", include("django_gemini.urls")),
+]
 ```
 
 In `asgi.py`:
@@ -93,10 +96,11 @@ these lines added.
 ```python
 from django_gemini import GeminiResponse, get_input, input_response, render_gemtext
 
+
 def hello(request):
-    name = get_input(request)              # the answer to a prompt, or None
+    name = get_input(request)  # the answer to a prompt, or None
     if name is None:
-        return input_response("What's your name?")   # 10; sensitive=True for 11
+        return input_response("What's your name?")  # 10; sensitive=True for 11
     return render_gemtext(request, "hello.gmi", {"name": name})
 ```
 

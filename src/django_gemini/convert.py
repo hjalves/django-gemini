@@ -14,14 +14,64 @@ from html.parser import HTMLParser
 
 from .gemtext import link, one_line, text_line
 
-SKIP = {"script", "style", "template", "noscript", "svg", "canvas", "iframe", "object",
-        "select", "textarea", "button", "datalist", "head"}
-BLOCKS = {"p", "div", "section", "article", "main", "header", "footer", "nav", "aside",
-          "address", "figure", "figcaption", "form", "fieldset", "legend", "dl", "dt", "dd",
-          "details", "summary", "hgroup", "center", "body", "html", "label"}
+SKIP = {
+    "script",
+    "style",
+    "template",
+    "noscript",
+    "svg",
+    "canvas",
+    "iframe",
+    "object",
+    "select",
+    "textarea",
+    "button",
+    "datalist",
+    "head",
+}
+BLOCKS = {
+    "p",
+    "div",
+    "section",
+    "article",
+    "main",
+    "header",
+    "footer",
+    "nav",
+    "aside",
+    "address",
+    "figure",
+    "figcaption",
+    "form",
+    "fieldset",
+    "legend",
+    "dl",
+    "dt",
+    "dd",
+    "details",
+    "summary",
+    "hgroup",
+    "center",
+    "body",
+    "html",
+    "label",
+}
 HEADINGS = {"h1": 1, "h2": 2, "h3": 3, "h4": 3, "h5": 3, "h6": 3}
-VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta",
-        "source", "track", "wbr"}
+VOID = {
+    "area",
+    "base",
+    "br",
+    "col",
+    "embed",
+    "hr",
+    "img",
+    "input",
+    "link",
+    "meta",
+    "source",
+    "track",
+    "wbr",
+}
 
 
 class _Converter(HTMLParser):
@@ -30,16 +80,18 @@ class _Converter(HTMLParser):
         self.base_url = base_url
         self.host = (host or "").lower()
         self.lines: list[str] = []
-        self.text: list[str] = []        # the current block's inline text
-        self.plain: list[str] = []       # ... outside links
+        self.text: list[str] = []  # the current block's inline text
+        self.plain: list[str] = []  # ... outside links
         self.links: list[tuple[str, str]] = []
-        self.kind = "p"                  # what the current block becomes
+        self.kind = "p"  # what the current block becomes
         self.skip_depth = 0
         self.pre_depth = 0
         self.pre_text: list[str] = []
         self.quote_depth = 0
         self.list_depth = 0
-        self.anchor: tuple[str, int] | None = None  # (href, text index where it started)
+        self.anchor: tuple[str, int] | None = (
+            None  # (href, text index where it started)
+        )
         self.title = ""
         self.in_title = False
         self.has_h1 = False
@@ -51,7 +103,7 @@ class _Converter(HTMLParser):
     def flush(self):
         text = one_line("".join(self.text))
         if self.links and not one_line("".join(self.plain)):
-            text = ""                    # only links: the link lines say it all
+            text = ""  # only links: the link lines say it all
         if text:
             if self.kind.startswith("h"):
                 self.emit("#" * HEADINGS[self.kind] + " " + text)
@@ -84,7 +136,10 @@ class _Converter(HTMLParser):
         if scheme in ("javascript", "data", "vbscript"):
             return None
         # Links to this site over HTTP(S) stay on Gemini.
-        if scheme in ("http", "https") and parts.netloc.lower().partition(":")[0] == self.host:
+        if (
+            scheme in ("http", "https")
+            and parts.netloc.lower().partition(":")[0] == self.host
+        ):
             href = urllib.parse.urlunsplit(("", "", parts.path or "/", parts.query, ""))
         elif self.base_url and not scheme and not href.startswith("//"):
             href = urllib.parse.urljoin(self.base_url, href)
@@ -246,7 +301,9 @@ class _Converter(HTMLParser):
         self.flush()
 
 
-def html_to_gemtext(document: str, base_url: str | None = None, host: str | None = None) -> str:
+def html_to_gemtext(
+    document: str, base_url: str | None = None, host: str | None = None
+) -> str:
     """Convert an HTML document or fragment to gemtext.
 
     ``base_url`` (the page's path) resolves relative links; absolute http(s)

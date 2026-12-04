@@ -15,7 +15,9 @@ def make_cert(common_name="alice"):
     now = datetime.datetime.now(datetime.timezone.utc)
     cert = (
         x509.CertificateBuilder()
-        .subject_name(name).issuer_name(name).public_key(key.public_key())
+        .subject_name(name)
+        .issuer_name(name)
+        .public_key(key.public_key())
         .serial_number(x509.random_serial_number())
         .not_valid_before(now - datetime.timedelta(days=1))
         .not_valid_after(now + datetime.timedelta(days=1))
@@ -73,6 +75,7 @@ def app():
 def gemini(app, transactional_db):
     async def request(path, query="", cert=None, netloc="localhost"):
         return await gemini_request(app, path, query, cert, netloc)
+
     return request
 
 

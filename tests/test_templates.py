@@ -13,7 +13,8 @@ def test_engine_only_loads_gmi():
 
 def test_filters_without_autoescape():
     t = engines["gemtext"].from_string(
-        "{{ a|textline }}|{{ a|oneline:4 }}|{{ u|gemurl }}|{{ p|pre }}|{{ h }}")
+        "{{ a|textline }}|{{ a|oneline:4 }}|{{ u|gemurl }}|{{ p|pre }}|{{ h }}"
+    )
     out = t.render({"a": "=> x\ny", "u": "/a b", "p": "```x\nok", "h": "<b>"})
     assert out == " => x y|=> …|/a%20b| ```x\nok|<b>"
 

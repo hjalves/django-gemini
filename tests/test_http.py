@@ -48,6 +48,11 @@ def test_without_html_middleware_statuses_are_sensible(client):
 
 def test_template_override(client, tmp_path, settings):
     (tmp_path / "django_gemini").mkdir()
-    (tmp_path / "django_gemini" / "page.html").write_text("MY SITE {{ title }} {{ content }}")
-    settings.TEMPLATES = [{**settings.TEMPLATES[0], "DIRS": [tmp_path]}, settings.TEMPLATES[1]]
+    (tmp_path / "django_gemini" / "page.html").write_text(
+        "MY SITE {{ title }} {{ content }}"
+    )
+    settings.TEMPLATES = [
+        {**settings.TEMPLATES[0], "DIRS": [tmp_path]},
+        settings.TEMPLATES[1],
+    ]
     assert client.get("/guestbook/").content.startswith(b"MY SITE Guestbook <h1>")

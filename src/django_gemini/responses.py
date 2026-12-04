@@ -22,7 +22,9 @@ class GeminiResponse(HttpResponse):
     HTML pages.
     """
 
-    def __init__(self, status: int, meta: str = "", content: typing.Any = b"", **kwargs):
+    def __init__(
+        self, status: int, meta: str = "", content: typing.Any = b"", **kwargs
+    ):
         if not 10 <= status <= 69:
             raise ValueError(f"Not a Gemini status: {status}")
         if 20 <= status <= 29:
@@ -46,7 +48,9 @@ def input_response(prompt: str, sensitive: bool = False) -> GeminiResponse:
     return GeminiResponse(11 if sensitive else 10, prompt)
 
 
-def certificate_response(message: str = "Client certificate required") -> GeminiResponse:
+def certificate_response(
+    message: str = "Client certificate required",
+) -> GeminiResponse:
     """Ask the client for a certificate (60)."""
     return GeminiResponse(60, message)
 
@@ -72,8 +76,9 @@ def gemtext_engine_alias() -> str:
     )
 
 
-def render_gemtext(request: HttpRequest | None, template: str, context=None,
-                   status: int = 200) -> HttpResponse:
+def render_gemtext(
+    request: HttpRequest | None, template: str, context=None, status: int = 200
+) -> HttpResponse:
     """Render a .gmi template with the gemtext engine (no HTML escaping)."""
     text = render_to_string(template, context, request, using=gemtext_engine_alias())
     return HttpResponse(text, content_type=GEMTEXT, status=status)

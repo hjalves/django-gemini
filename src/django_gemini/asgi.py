@@ -97,16 +97,23 @@ class GeminiBridge:
                     for name, value in message.get("headers", [])
                 }
                 gemini_status, meta = to_gemini_status(message["status"], headers)
-                await send({"type": "gemini.response.start", "status": gemini_status,
-                            "meta": meta})
+                await send(
+                    {
+                        "type": "gemini.response.start",
+                        "status": gemini_status,
+                        "meta": meta,
+                    }
+                )
             elif message["type"] == "http.response.body":
                 # Only 2x Gemini responses have a body.
                 if gemini_status is not None and 20 <= gemini_status <= 29:
-                    await send({
-                        "type": "gemini.response.body",
-                        "body": message.get("body", b""),
-                        "more_body": message.get("more_body", False),
-                    })
+                    await send(
+                        {
+                            "type": "gemini.response.body",
+                            "body": message.get("body", b""),
+                            "more_body": message.get("more_body", False),
+                        }
+                    )
 
         await self.app(to_http_scope(scope), http_receive, http_send)
 

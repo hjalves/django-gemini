@@ -20,13 +20,16 @@ def _decorator(check):
 
     def decorator(view):
         if inspect.iscoroutinefunction(view):
+
             @functools.wraps(view)
             async def wrapper(request, *args, **kwargs):
                 return check(request) or await view(request, *args, **kwargs)
         else:
+
             @functools.wraps(view)
             def wrapper(request, *args, **kwargs):
                 return check(request) or view(request, *args, **kwargs)
+
         return wrapper
 
     return decorator

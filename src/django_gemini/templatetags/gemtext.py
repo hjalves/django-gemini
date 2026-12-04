@@ -1,12 +1,12 @@
 """Filters for gemtext templates (built into ``GemtextTemplates``).
 
-    {{ entry.message|textline }}        one line, never a link/heading/...
-    {{ entry.name|oneline }}            one line (fine after a line marker)
-    {{ entry.name|oneline:40 }}         ... cut to 40 characters
-    => {{ url|gemurl }} {{ title|oneline }}
-    ```
-    {{ source|pre }}
-    ```
+{{ entry.message|textline }}        one line, never a link/heading/...
+{{ entry.name|oneline }}            one line (fine after a line marker)
+{{ entry.name|oneline:40 }}         ... cut to 40 characters
+=> {{ url|gemurl }} {{ title|oneline }}
+```
+{{ source|pre }}
+```
 """
 
 from django import template
