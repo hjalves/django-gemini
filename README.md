@@ -35,7 +35,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
-    "django_gemini.middleware.GeminiMiddleware",  # first
+    "django_gemini.middleware.GeminiMiddleware",  # before Django's middleware
     ...,
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django_gemini.auth.CertificateAuthenticationMiddleware",  # after auth

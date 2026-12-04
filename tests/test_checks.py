@@ -1,4 +1,3 @@
-from django.core import checks
 from django.test import override_settings
 
 from django_gemini.checks import check_settings
@@ -15,7 +14,9 @@ def test_clean():
 
 def test_missing_and_misplaced():
     assert ids(MIDDLEWARE=[]) == ["django_gemini.W001"]
-    assert ids(MIDDLEWARE=["x", "django_gemini.middleware.GeminiMiddleware"]) == [
+    gemini = "django_gemini.middleware.GeminiMiddleware"
+    assert ids(MIDDLEWARE=["myapp.AccessLog", gemini]) == []
+    assert ids(MIDDLEWARE=["django.middleware.common.CommonMiddleware", gemini]) == [
         "django_gemini.W002"
     ]
     assert "django_gemini.E001" in ids(

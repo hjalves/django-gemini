@@ -1,6 +1,6 @@
 """Middleware for serving one Django site over Gemini and HTTP.
 
-``GeminiMiddleware`` (first in MIDDLEWARE) shapes Gemini requests and
+``GeminiMiddleware`` (before Django's middleware) shapes Gemini requests and
 responses; ``GemtextToHtmlMiddleware`` (last) lets web browsers read gemtext
 views. ``CertificateAuthenticationMiddleware`` is in ``django_gemini.auth``.
 """
@@ -32,7 +32,8 @@ class GeminiMiddleware:
     * send redirects to settings.LOGIN_URL to the Gemini login instead;
     * convert text/html responses to gemtext (GEMINI_CONVERT_HTML).
 
-    HTTP requests are untouched. Put it first in MIDDLEWARE.
+    HTTP requests are untouched. Put it before Django's middleware (only
+    middleware that must see every request, like an access log, before it).
     """
 
     def __init__(self, get_response):

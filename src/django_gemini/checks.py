@@ -21,15 +21,22 @@ def check_settings(app_configs, **kwargs):
                 id="django_gemini.W001",
             )
         )
-    elif middleware.index(GEMINI) != 0:
-        errors.append(
-            checks.Warning(
-                f"{GEMINI} isn't first in MIDDLEWARE.",
-                hint="Middleware before it sees Gemini requests for hidden paths, and "
-                "responses before the Gemini login redirect.",
-                id="django_gemini.W002",
+    else:
+        # Middleware that must see every request (an access log) can come first,
+        # but Django's own should run after it.
+        before = [
+            m for m in middleware[: middleware.index(GEMINI)] if m.startswith("django.")
+        ]
+        if before:
+            errors.append(
+                checks.Warning(
+                    f"{GEMINI} comes after {before[0]}.",
+                    hint="Put it before Django's middleware, which otherwise sees "
+                    "Gemini requests for hidden paths, and responses before the "
+                    "Gemini login redirect.",
+                    id="django_gemini.W002",
+                )
             )
-        )
     if (
         CERT_AUTH in middleware
         and DJANGO_AUTH in middleware
