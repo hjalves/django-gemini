@@ -1,0 +1,52 @@
+[project]
+name = "django-gemini"
+version = "0.1.0"
+description = "Serve an existing Django site over the Gemini protocol, next to HTTP"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Humberto Alves", email = "hjalves@live.com" }
+]
+requires-python = ">=3.10"
+dependencies = [
+    "asgi-gemini>=0.1.0",
+    "django>=4.2",
+]
+keywords = ["gemini", "django", "asgi", "gemtext"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Web Environment",
+    "Framework :: Django",
+    "Framework :: Django :: 4.2",
+    "Framework :: Django :: 5.2",
+    "Framework :: Django :: 6.0",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Internet",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/hjalves/django-gemini"
+Repository = "https://github.com/hjalves/django-gemini"
+Issues = "https://github.com/hjalves/django-gemini/issues"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "cryptography>=46",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "pytest-django>=4.14.0",
+]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "tests.settings"
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

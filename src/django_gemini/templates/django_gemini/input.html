@@ -1,0 +1,6 @@
+{% extends "django_gemini/base.html" %}
+{% block content %}<h1>{{ prompt }}</h1>
+<form method="get" action="{{ action }}">
+<input type="{% if sensitive %}password{% else %}text{% endif %}" name="{{ param }}" aria-label="{{ prompt }}" required autofocus>
+<button>Send</button>
+</form>{% endblock %}

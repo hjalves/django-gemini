@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE|default:"en" }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ title }}{% endblock %}</title>
+{% block style %}<style>
+:root { color-scheme: light dark; }
+body { max-width: 42rem; margin: 2rem auto; padding: 0 1rem; font: 1.05rem/1.6 system-ui, sans-serif; }
+h1, h2, h3 { line-height: 1.25; }
+p { margin: 0.4rem 0; }
+p.link::before { content: "⇒ "; opacity: 0.6; }
+blockquote { margin: 0.5rem 0; padding-left: 1rem; border-left: 3px solid #8888; }
+pre { overflow-x: auto; padding: 0.75rem; background: #8881; }
+form { display: flex; gap: 0.5rem; }
+input { flex: 1; font: inherit; padding: 0.3rem; }
+button { font: inherit; }
+</style>{% endblock %}
+</head>
+<body>
+{% block content %}{% endblock %}
+</body>
+</html>

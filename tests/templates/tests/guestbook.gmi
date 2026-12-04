@@ -1,0 +1,4 @@
+# Guestbook
+{% for entry in entries %}
+{{ entry|textline }}
+{% endfor %}

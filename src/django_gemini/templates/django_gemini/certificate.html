@@ -1,0 +1,4 @@
+{% extends "django_gemini/base.html" %}
+{% block content %}<h1>{{ message }}</h1>
+<p>This page needs a client certificate, which web browsers don't send. Open it in a Gemini client instead:</p>
+<p class="link"><a href="{{ gemini_url }}">{{ gemini_url }}</a></p>{% endblock %}
