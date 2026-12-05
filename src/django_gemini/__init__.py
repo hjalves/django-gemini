@@ -1,5 +1,7 @@
 """Serve an existing Django site over the Gemini protocol, next to HTTP."""
 
+from importlib.metadata import version
+
 from .request import (
     cert_fingerprint,
     get_client_cert,
@@ -16,7 +18,7 @@ from .responses import (
 )
 from .status import GEMTEXT
 
-__version__ = "0.1.0"
+__version__ = version("django-gemini")
 
 __all__ = [
     "GEMTEXT",
