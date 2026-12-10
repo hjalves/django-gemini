@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- `GeminiMiddleware` no longer needs `django.contrib.auth` in `INSTALLED_APPS`:
+  it can be used in projects without auth or a database.
+
 ## [0.1.0]
 
 First release.
