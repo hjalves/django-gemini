@@ -10,6 +10,9 @@ body { max-width: 42rem; margin: 2rem auto; padding: 0 1rem; font: 1.05rem/1.6 s
 h1, h2, h3 { line-height: 1.25; }
 p { margin: 0.4rem 0; }
 p.link::before { content: "⇒ "; opacity: 0.6; }
+/* Link lines are marked by the arrow, so like Gemini clients they needn't be underlined. */
+p.link a { text-decoration: none; }
+p.link a:hover, p.link a:focus-visible { text-decoration: underline; }
 blockquote { margin: 0.5rem 0; padding-left: 1rem; border-left: 3px solid #8888; }
 pre { overflow-x: auto; padding: 0.75rem; background: #8881; }
 form { display: flex; gap: 0.5rem; }

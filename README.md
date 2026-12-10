@@ -136,6 +136,16 @@ for example `templates/django_gemini/page.html`:
 {% block content %}{{ content }}{% endblock %}
 ```
 
+Each gemtext link becomes its own line (`<p class="link">`) marked with an arrow and,
+as in Gemini clients, not underlined unless pointed at or focused. To change the look,
+override `base.html` and extend the original from it (Django allows a template to
+extend one with the same name), keeping the default style with `{{ block.super }}`:
+
+```django
+{% extends "django_gemini/base.html" %}
+{% block style %}{{ block.super }}<style>p.link::before { content: "→ "; }</style>{% endblock %}
+```
+
 A client sending `Accept: text/gemini` gets the gemtext itself.
 
 ## A separate Gemini site

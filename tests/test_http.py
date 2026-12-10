@@ -56,3 +56,31 @@ def test_template_override(client, tmp_path, settings):
         settings.TEMPLATES[1],
     ]
     assert client.get("/guestbook/").content.startswith(b"MY SITE Guestbook <h1>")
+
+
+def test_link_lines_not_underlined(client):
+    html = client.get("/guestbook/").content.decode()
+    assert "p.link a { text-decoration: none; }" in html
+    assert (
+        "p.link a:hover, p.link a:focus-visible { text-decoration: underline; }" in html
+    )
+
+
+def test_style_extends_default(client, tmp_path, settings):
+    # The README's example: a base.html that extends the package's own.
+    (tmp_path / "django_gemini").mkdir()
+    (tmp_path / "django_gemini" / "base.html").write_text(
+        '{% extends "django_gemini/base.html" %}'
+        "{% block style %}{{ block.super }}<style>MINE</style>{% endblock %}"
+    )
+    settings.TEMPLATES = [
+        {
+            **settings.TEMPLATES[0],
+            "DIRS": [tmp_path, *settings.TEMPLATES[0].get("DIRS", [])],
+        },
+        *settings.TEMPLATES[1:],
+    ]
+    html = client.get("/guestbook/").content.decode()
+    assert (
+        "p.link a { text-decoration: none; }" in html and "<style>MINE</style>" in html
+    )
