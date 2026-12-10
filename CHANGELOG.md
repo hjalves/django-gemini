@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-10
+
 ### Fixed
 
 - `GeminiMiddleware` no longer needs `django.contrib.auth` in `INSTALLED_APPS`:
@@ -26,5 +28,6 @@ First release.
 - `GeminiResponse`, a gemtext template engine and the `rungemini` development
   server.
 
-[Unreleased]: https://github.com/hjalves/django-gemini/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/hjalves/django-gemini/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/hjalves/django-gemini/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/hjalves/django-gemini/releases/tag/v0.1.0

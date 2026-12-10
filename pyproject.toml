@@ -1,6 +1,6 @@
 [project]
 name = "django-gemini"
-version = "0.1.0"
+version = "0.1.1"
 description = "Serve an existing Django site over the Gemini protocol, next to HTTP"
 readme = "README.md"
 license = "MIT"
