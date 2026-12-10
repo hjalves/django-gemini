@@ -6,7 +6,6 @@ import datetime
 import urllib.parse
 
 from asgiref.sync import sync_to_async
-from django.contrib.auth.models import AnonymousUser
 from django.core.cache import cache
 from django.http import HttpRequest
 from django.shortcuts import redirect
@@ -49,6 +48,8 @@ def get_certificate_user(fingerprint: str | None):
     certificate = get_certificate(fingerprint)
     if certificate is not None and certificate.user.is_active:
         return certificate.user
+    from django.contrib.auth.models import AnonymousUser
+
     return AnonymousUser()
 
 
